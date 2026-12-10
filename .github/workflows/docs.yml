@@ -6,8 +6,22 @@ on:
   push:
     branches: [main]
 
+    paths:
+      - "docs/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - ".github/workflows/docs.yml"
+
   pull_request:
     branches: [main]
+
+    paths:
+      - "docs/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - ".github/workflows/docs.yml"
 
 permissions:
   contents: read
@@ -37,7 +51,7 @@ jobs:
       - name: Building The Documentation
         run: npm run docs:build
 
-      # The deploy job publishes exactly what was built here.
+      # The deploy job holds the secrets, so it takes this build instead of running repository code.
       - name: Uploading The Documentation
         uses: actions/upload-artifact@v7
 
