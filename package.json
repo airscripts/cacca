@@ -30,6 +30,6 @@
   },
   "homepage": "https://github.com/airscripts/cacca#readme",
   "devDependencies": {
-    "vitepress": "^1.0.0-rc.22"
+    "vitepress": "2.0.0-alpha.21"
   }
 }
