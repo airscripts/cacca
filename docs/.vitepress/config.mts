@@ -11,6 +11,9 @@ export default defineConfig({
   title: "Cacca",
   description: "Workflow Framework",
 
+  // Cloudflare Pages serves /page from page.html; linking to .html would redirect every time.
+  cleanUrls: true,
+
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: LOGO }],
     ['meta', { name: 'theme-color', content: '#c8866a' }],
