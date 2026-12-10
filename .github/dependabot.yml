@@ -1,6 +1,7 @@
 version: 2
 
 # One grouped pull request a week per ecosystem keeps updates easy to review.
+# Python is left out: its dependencies are locked by PDM, which Dependabot does not refresh.
 updates:
   - package-ecosystem: npm
     directory: /
@@ -10,16 +11,6 @@ updates:
 
     groups:
       docs:
-        patterns: ["*"]
-
-  - package-ecosystem: pip
-    directory: /
-
-    schedule:
-      interval: weekly
-
-    groups:
-      python:
         patterns: ["*"]
 
   - package-ecosystem: github-actions
