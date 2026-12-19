@@ -1,6 +1,6 @@
 [project]
 name = "cacca"
-version = "1.0.0"
+version = "1.0.1"
 description = "A workflow framework, easy as shit."
 authors = [
     {name = "Airscript", email = "francesco@airscript.it"},

@@ -1,0 +1,89 @@
+name: release
+
+on:
+  push:
+    tags: ["**"]
+
+  # A pull request that touches what ships builds the binary without publishing, so a tag never finds a broken build.
+  pull_request:
+    branches: [main]
+
+    paths:
+      - "src/**"
+      - "scripts/build.sh"
+      - "pyproject.toml"
+      - "pdm.lock"
+      - "package.json"
+      - ".github/workflows/release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # The OIDC token lets npm record where the package was built.
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checking Out The Repository
+        uses: actions/checkout@v7
+
+        with:
+          persist-credentials: false
+
+      # A tag that disagrees with package.json would publish a version nobody asked for.
+      - name: Matching The Tag To The Package
+        if: github.event_name == 'push'
+
+        run: |
+          version=$(node -p "require('./package.json').version")
+
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "The tag $GITHUB_REF_NAME does not match package.json $version." >&2
+            exit 1
+          fi
+
+      - name: Setting Up Python
+        uses: actions/setup-python@v7
+
+        with:
+          python-version: "3.11"
+
+      - name: Setting Up Node
+        uses: actions/setup-node@v7
+
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Installing Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pdm
+          pdm install
+
+      - name: Building The Binary
+        run: bash scripts/build.sh
+
+      - name: Trying The Binary
+        run: ./dist/node
+
+      - name: Listing The Package
+        run: npm pack --dry-run
+
+      - name: Publishing To npm
+        if: github.event_name == 'push'
+
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+        run: npm publish --access public --provenance
