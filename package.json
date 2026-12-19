@@ -1,6 +1,6 @@
 {
   "name": "cacca",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A workflow framework, easy as shit.",
   "main": "index.js",
   "directories": {
@@ -19,6 +19,9 @@
   "bin": {
     "cacca": "./dist/node"
   },
+  "files": [
+    "dist/node"
+  ],
   "keywords": [
     "cacca",
     "cli"
